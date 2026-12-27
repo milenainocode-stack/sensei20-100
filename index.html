@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claque pédagogique</title>
+<meta name="claude:search" content="Jeu de cartes humoristique en solo pour prof de physique. On choisit une réponse absurde à des questions d’élèves, on gagne des points, des niveaux et des médailles. Style console portable rétro des années 90, écran vert et pixels.">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--shell:#b9b7c4;--dark:#0f380f;--mid:#306230;--lcd:#9bbc0f;--hi:#8bac0f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--shell:#34323f}}
+:root[data-theme="dark"]{color-scheme:dark;--shell:#34323f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--shell);font:21px/1.2 VT323,monospace;color:var(--dark)}
+main{max-width:420px;margin:12px auto;padding:16px 14px;background:var(--lcd) repeating-linear-gradient(transparent 0 3px,rgba(15,56,15,.07) 3px 4px);border:12px solid #55556a;border-radius:10px 10px 42px 10px;min-height:85vh}
+h1,h2{font-family:'Press Start 2P',monospace;line-height:1.5;text-align:center}
+h1{font-size:1.1rem}h2{font-size:.85rem}
+.card{border:4px solid var(--dark);box-shadow:inset 0 0 0 3px var(--lcd),inset 0 0 0 5px var(--dark);padding:16px;margin:14px 0}
+.q{font-size:1.45rem;margin:0}
+button{display:block;width:100%;margin:12px 0;padding:10px;font:inherit;text-align:left;color:var(--dark);background:var(--hi);border:3px solid var(--dark);box-shadow:4px 4px 0 var(--mid);cursor:pointer}
+button b::before{content:"▶ "}
+button:hover,button:focus-visible{background:var(--dark);color:var(--lcd);outline:none}
+.red{text-align:center;font-family:'Press Start 2P',monospace;font-size:.75rem;line-height:1.6}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const C=[
+["Kévin, pour la 17e fois","Monsieur, g, c’est pour gravité ou pour grammes ?",[
+["Claque pédagogique","Une gifle, au nom de l’ancrage mémoriel.","Kévin retient g à vie. La salle des profs vous offre un café.",25,"t"],
+["Remédiation balistique","Le catapulter pour qu’il mesure g lui-même.","Kévin annonce 9,81 en plein vol. Votre première réussite de l’année.",30,"b"],
+["Réexpliquer calmement","Tout reprendre depuis le début, avec le sourire.","Il demande ce qu’est « pour ». Vos collègues vous plaignent.",10,"p"]]],
+["Inès, très sûre d’elle","La Lune, elle tient parce qu’elle est accrochée, non ?",[
+["Stage d’observation","L’envoyer en fusée vérifier sur place.","Inès confirme : aucun crochet. Publication dans une revue.",30,"b"],
+["Saisir l’Académie","Signaler le problème en trois exemplaires.","Réponse prévue en 2041. Personne n’est impressionné.",5,"a"],
+["Valoriser l’hypothèse","Dire « très intéressant » et passer à la suite.","Une partie de vous s’éteint, mais le cours avance.",15,"p"]]],
+["Théo, au fond","On peut pas juste demander à l’IA ?",[
+["Panne pédagogique","Couper l’électricité de tout le quartier.","Théo découvre le crayon. Le maire vous en veut, vos collègues vous adorent.",30,"t"],
+["Conversion en dipôle","Le brancher en série sur le circuit du TP.","Théo éclaire enfin quelque chose.",25,"b"],
+["Conseil de discipline","Réunir douze adultes pendant trois heures.","C’est vous qui êtes puni.",5,"a"]]],
+["Enzo, stylo en l’air","C’est noté ?",[["Noter sa question","Lui mettre une note pour avoir demandé.","4 sur 20. Plus personne n’ose parler. Quel calme.",30,"a"],["Tatouage pédagogique","Lui écrire « oui » sur le front.","Enzo consulte désormais son miroir avant chaque cours.",25,"t"],["Répondre « non »","Être honnête, pour une fois.","La classe entière pose son stylo. Puis sa tête.",5,"p"]]],
+["Jade, au contrôle","J’ai trouvé 3 000 km/s pour le vélo, c’est bon ?",[["Flash radar","L’amende est envoyée au vélo.","Le vélo perd son permis. Jade découvre les unités.",30,"a"],["Essai grandeur nature","La mettre sur le vélo jusqu’à ce qu’elle y arrive.","Elle pédale encore. Elle produit l’électricité du lycée.",25,"b"],["Compter la démarche","Mettre des points pour l’enthousiasme.","Jade envisage une carrière à la NASA.",10,"p"]]],
+["Lola, le jour du TP","J’ai goûté la solution, c’est grave ?",[
+["Appeler la laborantine","La laisser affronter le regard qui tue.","Lola présente ses excuses au bécher.",25,"p"],
+["Compte rendu immédiat","Exiger une description du goût en unités SI.","Lola invente le « mole-beurk ». La science progresse.",20,"a"],
+["Mise sous cloche","La conserver sous verre, avec une étiquette.","Le labo gagne une pièce de collection. Les TP sont enfin calmes.",30,"t"]]],
+["Nolan, le téléphone","Je regardais juste la calculatrice.",[["Étude de la chute des corps","Lâcher le téléphone depuis le deuxième étage.","Expérience concluante. Nolan pleure en 9,81.",30,"b"],["Lire à voix haute","Partager ses messages avec la classe.","« Maman a fait un gratin. » Nolan change de lycée.",25,"a"],["Faire confiance","Le croire sur parole.","Sa calculatrice vient de commander une pizza.",5,"p"]]],
+["Sarah, à 16 h 55","On fait quelque chose aujourd’hui ?",[["Verrouiller la salle","Commencer un chapitre de trois heures.","Sarah connaît la thermodynamique et la peur.",30,"t"],["Satellisation","La placer en orbite, où il est toujours 16 h 55.","Elle attend la sonnerie pour l’éternité.",25,"b"],["Mettre un film","Un documentaire sur les aimants, de 1983.","Tout le monde dort, vous le premier.",15,"p"]]],
+["L’inspecteur","Votre séance manque de ludique.",[["Jeu de rôle","Il joue le projectile.","Il note « très immersif » depuis le plafond.",30,"b"],["Grille d’évaluation","Lui demander de remplir la sienne d’abord.","Il est toujours dessus. Personne ne l’a revu.",25,"a"],["Lui jeter la craie","Ludique, rapide, définitif.","Visée parfaite. Convocation immédiate. Vous êtes libre.",0,"t",1]]],
+["Mathis, rêveur","La Terre est plate, mon oncle a une vidéo.",[["Voyage d’études","Le faire marcher jusqu’au bord.","Il revient dans un an, par l’autre côté, très vexé.",30,"b"],["Exposé obligatoire","Quarante pages sur le bord du monde.","Il abandonne à la page 2 et la Terre redevient ronde.",25,"a"],["Débattre","Argumenter avec l’oncle.","L’oncle gagne. Vous doutez.",5,"p"]]],
+["Un parent d’élève","Si mon fils a 4, c’est que vous expliquez mal.",[
+["Inversion pédagogique","Lui faire passer le contrôle, tout de suite.","2 sur 20. Silence historique. On raconte encore la scène.",30,"t"],
+["Orbite géostationnaire","L’expédier à 36 000 km pour prendre du recul.","Il continue de se plaindre, mais de très loin.",25,"b"],
+["Dire toute la vérité","« Madame, votre fils confond la règle et la gomme. »","Courrier au rectorat. Vous êtes renvoyé. Vous êtes libre.",0,"p",1]]],
+["La photocopieuse","Bourrage papier. Bac tray 3.",[["Thérapie de choc","Un grand coup de pied bien placé.","Elle imprime 800 copies et vos excuses.",30,"t"],["Lancer de machine","Test aérodynamique par la fenêtre.","Le lycée vous applaudit debout.",25,"b"],["Appeler le gestionnaire","Ouvrir un ticket.","Réparation prévue après votre retraite.",10,"a"]]],
+["Conseil de classe, 19 h","Un collègue : « J’aurais juste un dernier point. »",[["Trou noir portatif","L’ouvrir sous sa chaise.","Le point est absorbé. Le collègue aussi.",30,"b"],["Ruban adhésif","Une solution simple pour un homme bavard.","Fin de réunion à 19 h 02. Du jamais-vu.",25,"t"],["Prendre des notes","Faire semblant de vivre.","Vous sortez à minuit, changé à jamais.",10,"p"]]],
+["Yanis, très fier","J’ai branché la multiprise sur elle-même !",[["Brevet","Déposer son mouvement perpétuel.","L’Académie des sciences porte plainte.",20,"a"],["Dynamo humaine","Le brancher à une roue de hamster.","Enfin une énergie renouvelable.",30,"b"],["Applaudir","L’encourager dans sa voie.","Il continue. Vous reculez.",15,"p"]]],
+["Camille, avant les vacances","Vous pouvez remonter ma moyenne de 8 points ?",[["Levier d’Archimède","Remonter la moyenne avec une barre à mine.","Le bulletin traverse le toit. La physique est respectée.",30,"t"],["Formulaire de miracle","Transmettre au service compétent.","Refusé : il manque la signature de Dieu.",25,"a"],["Céder","Ajouter les points pour avoir la paix.","Trente élèves font la queue derrière elle.",5,"p"]]],
+["Hugo, au premier rang","J’ai pas compris. Tout. Depuis septembre.",[["Reboot de l’élève","L’éteindre, puis le rallumer.","Il redémarre en mode sans échec et comprend les fractions.",30,"t"],["Machine à remonter le temps","Le renvoyer en septembre.","Il n’écoute toujours pas, mais c’est votre vous du passé qui gère.",25,"b"],["Tout reprendre","Maintenant, seul, sur votre pause déjeuner.","Votre sandwich meurt en vain.",10,"p"]]],
+["Le proviseur","On compte sur vous pour les portes ouvertes, samedi.",[["Démonstration de canon","Visiteurs bienvenus dans le tube.","Affluence record. Le proviseur n’ose plus rien vous demander.",30,"b"],["Certificat d’allergie","Allergie médicale aux samedis.","Tamponné, validé, encadré.",25,"a"],["Accepter","Avec un sourire et un gobelet.","On vous réinscrit d’office pour dix ans.",5,"p"]]],
+["Manon, au labo","Ça sent le brûlé, c’est normal ?",[["Extincteur préventif","Arroser l’élève, au cas où.","Manon est sauvée, très mousseuse et très attentive.",30,"t"],["Rapport d’incident","Le remplir pendant que ça brûle.","Formulaire impeccable. Paillasse moins.",20,"a"],["Humer en expert","« C’est le parfum de la science. »","La science a fait fondre votre trousse.",10,"p"]]],
+["Salle des profs","« Toi au moins, avec la physique, c’est facile. »",[["Pendule de démolition","Lui présenter l’énergie cinétique.","Le collègue révise son jugement depuis le couloir.",30,"b"],["Échange de classes","Lui laisser les vôtres une heure.","Il revient avec les cheveux blancs et des excuses.",30,"a"],["Sourire","Et boire ce café tiède.","Il recommence demain.",10,"p"]]],
+["Kévin, le retour","Du coup, g… c’est quoi ?",[
+["Démission théâtrale","Jeter vos copies en l’air et sortir par la fenêtre.","Rez-de-chaussée, heureusement. Plus jamais de copies.",0,"a",1],
+["Chute libre encadrée","Lâcher son cartable depuis le toit.","Kévin a compris. Toute la salle des profs pleure.",30,"b"],
+["Devenir un gaz parfait","Respirer jusqu’à ne plus rien ressentir.","Vous atteignez le zéro absolu de l’agacement.",15,"p"]]],];
+const PLUS=[
+["La mère d’Enzo, 22 h 47","Vous pouvez me renvoyer tout le cours par mail ?",[["Envoi intégral","Imprimer l’année et la livrer en camion.","Sa boîte aux lettres a explosé. Elle n’écrit plus.",30,"a"],["Répondre tout de suite","Avec un petit mot chaleureux.","Elle répond à 22 h 49. Puis à 22 h 52.",5,"p"],["Répondre franchement","Trois insultes et une équation.","Le rectorat adore moins l’équation.",0,"a",1]]],
+["Lucas, sans rien","Vous auriez un stylo ? Et une feuille ? Et le cours ?",[["Kit de survie","Lui tendre un burin et une tablette d’argile.","Lucas grave encore le titre.",30,"t"],["Péage scolaire","Un stylo contre ses chaussures.","Il n’a plus jamais rien oublié.",25,"a"],["Tout lui prêter","Encore une fois.","Il perd le tout avant la porte.",10,"p"]]],
+["La prof de maths","En physique, vous arrondissez vraiment n’importe comment.",[["Duel à la calculatrice","À l’aube, sur le parking.","Victoire à 3,14 près.",30,"a"],["Arrondir la collègue","La rouler jusqu’à la salle de maths.","Elle vaut désormais environ 1.",25,"t"],["Saboter sa salle","Remplacer toutes les craies par des pétards.","Superbe effet. Caméra de surveillance. Au revoir.",0,"b",1]]],
+["Zoé, pragmatique","Ça sert à quoi dans la vraie vie ?",[["Démonstration","Actionner une trappe sous sa chaise.","Zoé voit enfin l’intérêt de calculer une chute.",30,"b"],["Facturer","Toute question existentielle : 2 euros.","Vous partez aux Maldives.",25,"a"],["Argumenter","Vingt minutes passionnées sur le GPS.","Elle vous coupe : « C’est noté ? »",5,"p"]]],
+["Le père de Jade","J’ai vu une vidéo, je peux faire cours à votre place.",[["Lui céder la place","Avec les 2de B, un vendredi à 16 h.","On n’a retrouvé que sa chaussure gauche.",30,"a"],["Expérience sur cobaye","Le relier au générateur de Van de Graaff.","Ses cheveux ont enfin une opinion.",30,"b"],["Le mettre à la porte","Littéralement, avec élan.","Vidéo virale. Votre carrière aussi.",0,"t",1]]],
+["Réunion pédagogique","Et si on enseignait la physique par la danse ?",[["Valse centrifuge","Faire tourner l’animateur très vite.","Il est parti par la fenêtre, avec grâce.",30,"b"],["Sieste stratégique","Les yeux ouverts, technique avancée.","Vous êtes élu référent du projet.",10,"p"],["Alarme incendie","La déclencher avec conviction.","Vingt collègues vous portent en triomphe.",25,"t"]]],
+["Adam, après le contrôle","J’ai mis « 42 » partout, au cas où.",[["Barème cosmique","Le noter sur 42 et lui mettre 1.","Il conteste auprès de l’univers.",30,"a"],["42 tours de stade","La réponse est aussi une distance.","Adam a découvert la relativité du temps.",25,"t"],["Chercher un point","Relire tout, avec bienveillance.","Une heure plus tard, vous parlez à la copie.",5,"p"]]],
+["Le rectorat","La craie est désormais limitée à une par trimestre.",[["Marché noir","Ouvrir un trafic en salle des profs.","Vous régnez sur le quartier.",30,"a"],["Craie géante","En extraire une d’une falaise d’Étretat.","La Normandie est plus petite, vous êtes comblé.",25,"t"],["Envahir le rectorat","Avec une catapulte et vos 2de B.","Magnifique offensive. Radiation immédiate.",0,"b",1]]],
+["Louise, angoissée","Si je rate, je peux devenir prof ?",[["Exorcisme","Sortir l’idée de sa tête à la louche.","Elle sera plombière. Vous l’avez sauvée.",30,"t"],["Visite guidée","Lui montrer la salle des profs à 17 h.","Traumatisée, elle révise jour et nuit.",30,"a"],["L’encourager","« C’est un très beau métier. »","Votre nez s’allonge de six centimètres.",5,"p"]]],
+["La CPE","Vous pourriez être un peu plus patient ?",[["Stage immersif","L’enfermer avec la classe pendant une heure.","Elle ressort avec une catapulte.",30,"a"],["Patience mesurée","La lui donner en picosecondes.","Elle cherche encore la conversion.",25,"b"],["Promettre","« Bien sûr, je vais faire un effort. »","Votre paupière ne s’arrête plus de trembler.",5,"p"]]],
+["Kévin, au bac","Monsieur ! C’est quoi déjà, g ?",[["Ultime catapulte","Droit vers le centre de correction.","Il rend sa copie par la voie des airs. Mention.",30,"b"],["Amnésie volontaire","Ne plus connaître Kévin. Ni g.","Paix intérieure totale.",25,"p"],["Hurler 9,81","En pleine épreuve nationale.","Toute la France a la réponse. Vous n’avez plus de poste.",0,"t",1]]],
+["Dernier jour","La classe vous offre un mug « Meilleur prof ».",[["Analyse au labo","Chercher le piège.","C’était de la colle forte. Vous l’aviez prédit.",30,"a"],["Lancer de précision","Tester sa balistique.","Kévin le rattrape. Progrès historique.",30,"b"],["Être ému","Les remercier sincèrement.","Vous pleurez, ils filment. 2 millions de vues.",15,"p"]]]];
+const MORE=[
+["Gabin, chewing-gum","Je mâche pas, je réfléchis avec la bouche.",[["Bulle aérostatique","La gonfler jusqu’au décollage.","Gabin survole Le Havre. Il réfléchit beaucoup.",30,"b"],["Recyclage","Coller le chewing-gum sur son bulletin.","La note ne bougera plus jamais.",25,"t"],["Demander poliment","La poubelle est juste là.","Il la regarde. Elle le regarde. Rien.",5,"p"]]],
+["La documentaliste","Votre classe a transformé le CDI en piste de bowling.",[["Arbitrer","Compter les points en unités SI.","Strike homologué par l’Académie.",30,"a"],["Servir de boule","Lancer le meneur.","Spare magnifique.",25,"b"],["Présenter vos excuses","Et ranger vous-même.","On vous attend encore mardi.",5,"p"]]],
+["Le père de Lola","Ma fille dit que vous lui avez parlé d’atomes.",[["Démonstration","Le décomposer en particules élémentaires.","Il est d’accord sur tous les points, séparément.",30,"b"],["Autorisation parentale","La faire signer pour chaque électron.","Il signe toujours. Vous êtes tranquille.",30,"a"],["Coller une gifle au père","Un geste simple et regrettable.","Effet immédiat, carrière aussi.",0,"t",1]]],
+["Nina, négociatrice","Si on est sages, on annule le contrôle ?",[["Traité signé","Sage jusqu’à la retraite, ou rien.","La classe n’a pas bougé depuis mardi.",30,"a"],["Double contrôle","Pour avoir osé demander.","Un silence d’une grande pureté.",25,"t"],["Accepter","Juste cette fois.","Ils sont sages onze secondes.",5,"p"]]],
+["Panne de chauffage","Il fait 9 °C dans la salle.",[["Combustion pédagogique","Brûler les copies non rendues.","Il n’y en a que trop. Canicule.",30,"t"],["Énergie cinétique","Faire courir les élèves sur place.","Le lycée est autonome jusqu’en juin.",30,"b"],["Garder son manteau","Et son calme.","Vos doigts tombent un par un.",10,"p"]]],
+["Le délégué","La classe trouve que vous donnez trop de travail.",[["Référendum truqué","Voter à leur place.","100 % réclament un exposé de plus.",30,"a"],["Pesée des cartables","Lui faire porter le vôtre.","Il retire sa plainte depuis le sol.",25,"t"],["Grève inversée","Démissionner par mégaphone, dans la cour.","Ovation. Vous ne reviendrez pas.",0,"p",1]]],
+["Collègue de SVT","Ta classe a libéré mes grenouilles.",[["Échange équitable","Lui donner trois élèves.","Ils sont en bocal. Tout le monde est satisfait.",30,"a"],["Chasse balistique","Récupérer les grenouilles au lance-pierre.","Précision remarquable, aucune grenouille vexée.",25,"b"],["Aider à chercher","À quatre pattes, gentiment.","Vous coassez depuis.",10,"p"]]],
+["Parents-profs, 21 h","Et à la maison, on fait comment pour qu’il travaille ?",[["Adoption temporaire","Le leur louer à vous.","Refusé par les deux parties.",25,"a"],["Ventouse éducative","Fixer l’enfant au bureau.","Il a enfin fini un exercice.",30,"t"],["Conseiller avec douceur","Routine, calme, encouragements.","Ils notent tout. Ils ne feront rien.",5,"p"]]]];
+const PIX=['.....#####......','..#..#...#..#...','..##.#.#.#.##...','...#.#...#.#....','...##.###.##....','....#######.....','......###.......','......###.......','.....##.##......','.....#...##.....','....##....###...','..####..##.##...','.##..###########','.##..##########.','..####..........'];
+const WIN=`<svg viewBox="0 0 16 15" shape-rendering="crispEdges" role="img" aria-label="Un prof triomphant pose le pied sur un élève assommé" style="width:70%;display:block;margin:auto" fill="currentColor"><style>.e{animation:e .8s steps(2) infinite}@keyframes e{50%{opacity:0}}@media(prefers-reduced-motion:reduce){.e{animation:none}}</style>${PIX.map((l,y)=>[...l].map((c,x)=>c=='#'?`<rect x="${x}" y="${y}" width="1" height="1"/>`:'').join('')).join('')}<g class="e"><path d="M0 1h1v1H0zM14 2h1v1h-1zM13 6h1v1h-1zM1 8h1v1H1z"/></g></svg>`;
+const LAB=[
+["Laboratoire","Qui a rangé le sodium avec les éponges ?",[["Évacuation artistique","Courir en criant avec élégance.","Le labo est refait à neuf.",30,"b"],["Étiquetage punitif","Coller une étiquette sur chaque suspect.","La classe est enfin classée par dangerosité.",30,"a"]]],
+["TP préparé en deux heures","Madame, on a tout mélangé pour aller plus vite.",[["Vaisselle à vie","Ils laveront jusqu’au bac.","Les béchers n’ont jamais autant brillé.",30,"t"],["Grande respiration","Recompter jusqu’à mille.","À 1 000, ils recommencent.",10,"p"]]],
+["Bécher disparu","C’est pas moi, il est tombé tout seul.",[["Reconstitution","Faire tomber l’élève dans les mêmes conditions.","Il avoue avant le décollage.",30,"b"],["Minute de silence","Honorer le disparu.","Émouvant. La classe promet de recommencer.",15,"p"]]]];
+const M={t:"Ordre de la Main levée",b:"Mérite balistique",a:"Croix du Formulaire",p:"Palmes de la Patience"};
+const G=["Stagiaire encore plein d’espoir","Titulaire désabusé","Professeur principal (malgré lui)","Agrégé en soupirs","Légende de la salle des profs"];
+const BUT=220,KEY='claque-v2';
+let save={lvl:0,s:{t:0,b:0,a:0,p:0}},deck,i,pts,br,st,lab;
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.s)save=v}catch(e){}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+const app=document.getElementById('app'),mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function show(h,btns){app.innerHTML=h;btns.forEach(([t,f,d])=>{const b=document.createElement('button');b.innerHTML=d?'<b>'+t+'</b><br>'+d:t;b.onclick=f;app.append(b)});scrollTo(0,0)}
+const box=(t,x)=>`<div class="card"><h2>${t}</h2><p>${x}</p></div>`;
+function home(){if(save.lvl>3)return diploma();show(`<h1>先生<br>Sensei 20-100</h1><p>Votre grade : <b>${G[save.lvl]}</b></p><p>10 situations, ${BUT} points sur 300 pour devenir <b>${G[save.lvl+1]}</b>. Quatre réactions trop raisonnables (15 points ou moins) et c’est le burn-out. Renvoi ou burn-out ne font perdre que le niveau en cours.</p>`,[['Entrer en classe',()=>play(mix(C.slice(save.lvl*5,save.lvl*5+5).concat(PLUS.slice(save.lvl*3,save.lvl*3+3),MORE.slice(save.lvl*2,save.lvl*2+2))),false)]])}
+function play(d,l){deck=d;lab=l;i=0;pts=0;br=0;st={t:0,b:0,a:0,p:0};card()}
+function card(){const [who,q,o]=deck[i];show(`<p>${lab?'Bonus Laboratoire':G[save.lvl]}<br>Situation ${i+1} sur ${deck.length}. <b>${pts} points</b>${lab?'':' (objectif '+BUT+')<br>Nerfs : '+'■'.repeat(4-br)+'□'.repeat(br)}</p><div class="card"><p class="q">« ${q} »</p><p>${who}</p></div>`,mix(o).map(c=>[c[0],()=>result(c),c[1]]))}
+function result([t,,r,p,k,out]){pts+=p;st[k]++;i++;if(!lab&&!out&&p<=15)br++;const burn=br>3;show(box(t,r)+`<p class="red">${out?'Renvoi !':'+'+p+' points'+(!lab&&p<=15?'. Vos nerfs lâchent un peu.':'')}</p>`,[['Continuer',out?fired:burn?burnout:i<deck.length?card:end]])}
+function fired(){show(box('Renvoyé, mais libre',`Vous élevez des chèvres dans le Larzac. Trois semaines plus tard, le rectorat manque de profs et vous rappelle. Vous restez <b>${G[save.lvl]}</b>.`),[['Retenter le niveau',home]])}
+function burnout(){show(box('Burn-out',`À force d’être raisonnable, vous avez expliqué la gravité à une plante verte. Repos, tisane, puis retour. Vous restez <b>${G[save.lvl]}</b>.`),[['Retenter le niveau',home]])}
+function end(){if(lab)return show(box('Laboratoire survécu',pts+' points de sang-froid. La laborantine vous accorde un regard presque doux.'),[['Voir le diplôme',diploma]]);if(pts<BUT)return show(box('Pas encore',`${pts} points, il en fallait ${BUT}. Vous restez ${G[save.lvl]}.`),[['Retenter le niveau',home]]);save.lvl++;for(const k in st)save.s[k]+=st[k];store();if(save.lvl>3)return diploma();show(WIN+box('Promotion !',`Vous voilà <b>${G[save.lvl]}</b>. C’est acquis, et enregistré.`),[['Continuer',home]])}
+function diploma(){const k=Object.keys(save.s).sort((a,b)=>save.s[b]-save.s[a])[0];show(`${WIN}<div class="card"><h1>Diplôme</h1><p>Le ministère de l’Exaspération nationale proclame <b>M. 20-100</b></p><h2 class="red">${G[4]}</h2><p>Distinction : ${M[k]}. Votre chaise est réservée à vie.</p></div>`,[['Niveau bonus : Laboratoire',()=>play(mix(LAB),true)],['Recommencer une carrière',()=>{save={lvl:0,s:{t:0,b:0,a:0,p:0}};store();home()}]])}
+home();
+</script>
+</body>
+</html>
